@@ -65,6 +65,23 @@ apt-get install -yq $(dpkg -I "$deb_file" | grep '^ Depends:' | sed 's/^ Depends
 # /usr/lib/${TRIPLET}/libnss_pwb.so.2 at the real
 # /usr/lib/rstudio-server/bin/libnss_pwb.so, and re-inserts `pwb` into
 # /etc/nsswitch.conf.
+# Keep non-RStudio components out of the image. dpkg path-exclude (rather than
+# rm after install) means the files are never written to this layer, and the
+# config stays in place so a reinstall/upgrade of the deb honours it too. Only
+# bin/ payloads are excluded: the postinst copies files out of extras/conf, so
+# those must stay. `*` in dpkg globs also matches `/`, so a trailing `*`
+# covers a directory and everything under it.
+cat > /etc/dpkg/dpkg.cfg.d/rstudio-sagemaker-excludes <<'EOF'
+# rstudio-sagemaker runs RStudio sessions only.
+path-exclude=/usr/lib/rstudio-server/bin/positron-*
+path-exclude=/usr/lib/rstudio-server/bin/pwb-code-server*
+path-exclude=/usr/lib/rstudio-server/bin/vscode-session-run
+path-exclude=/usr/lib/rstudio-server/bin/jupyter-session-run
+path-exclude=/usr/lib/rstudio-server/bin/posit-chronicle*
+path-exclude=/usr/lib/rstudio-server/bin/rserver-openid
+path-exclude=/usr/lib/rstudio-server/bin/rserver-saml
+EOF
+
 echo "$d Patching ${deb_file} $d"
 dpkg --unpack "${deb_file}"
 sed -i 's/^rstudio-server force-suspend-all/# rstudio-server force-suspend-all/' /var/lib/dpkg/info/rstudio-server.postinst

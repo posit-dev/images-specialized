@@ -128,7 +128,10 @@ RUN compgen -G '/opt/R/*/bin/R' >/dev/null && \
     done
 
 ### Install Workbench 2026.08.2+200.pro1 ###
-# Provides the session components at /usr/lib/rstudio-server/bin. Note the
+# Provides the session components at /usr/lib/rstudio-server/bin. Positron,
+# VS Code, Jupyter session launchers, Chronicle and the OpenID/SAML auth
+# binaries are kept out via dpkg path-exclude (see install_workbench.sh);
+# this image only runs RStudio sessions. Note the
 # layout difference from the workbench-session-init component tarball: the deb
 # is FLAT (/usr/lib/rstudio-server/bin/rsession), whereas the tarball nests
 # per-distro subdirectories (bin/noble/rsession). Anything reading these paths
