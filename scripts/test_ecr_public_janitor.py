@@ -1,7 +1,7 @@
 import json
 import subprocess
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
@@ -14,6 +14,8 @@ _loader.exec_module(janitor)
 NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
 OLD = "2024-01-01T00:00:00+00:00"  # > 548 days
 MID = "2025-06-01T00:00:00.123000+00:00"  # young tagged, > 30 days
+# main() uses the real clock, so tests that call it need a date relative to now.
+RECENT = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
 NEW = "2026-05-25T00:00:00Z"
 INDEX = "application/vnd.oci.image.index.v1+json"
 IMAGE = "application/vnd.oci.image.manifest.v1+json"
@@ -173,7 +175,7 @@ class DeleteTest(unittest.TestCase):
         self.assertEqual((len(calls), deleted, failures), (1, [], ["sha256:0: boom"]))
 
     def test_main_dry_run_does_not_delete(self):
-        images = [img("sha256:keep", MID, ["1.0"]), img("sha256:orphan", OLD)]
+        images = [img("sha256:keep", RECENT, ["1.0"]), img("sha256:orphan", OLD)]
 
         def fake_run(cmd):
             self.assertNotIn("batch-delete-image", cmd)
@@ -210,13 +212,13 @@ class FailClosedTest(unittest.TestCase):
         self.assertFalse([c for c in calls if "batch-delete-image" in c])
 
     def test_intermediate_missing_from_inventory_aborts(self):
-        images = [img("sha256:latest", MID, ["latest"], INDEX), img("sha256:leaf", OLD)]
+        images = [img("sha256:latest", RECENT, ["latest"], INDEX), img("sha256:leaf", OLD)]
         chain = {"sha256:latest": {"manifests": [{"digest": "sha256:mid"}]}}
         calls, error, _ = self.run_main(images, lambda d: chain.get(d, {}))
         self.assert_no_delete(calls, error)
 
     def test_intermediate_fetch_failure_aborts(self):
-        images = [img("sha256:latest", MID, ["latest"], INDEX), img("sha256:mid", OLD, media=INDEX),
+        images = [img("sha256:latest", RECENT, ["latest"], INDEX), img("sha256:mid", OLD, media=INDEX),
                   img("sha256:leaf", OLD)]
         chain = {"sha256:latest": {"manifests": [{"digest": "sha256:mid"}]}}
 
