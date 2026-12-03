@@ -45,7 +45,7 @@ This image collapses that into one image: a full Workbench install puts the comp
 |---|---|---|
 | Session components | Delivered at runtime by `workbench-session-init` | Baked in at `/usr/lib/rstudio-server` |
 | Init container required | Yes | No |
-| Session types supported | Whichever `PWB_SESSION_TYPE` the init container staged | All of them, from one image |
+| Session types supported | Whichever `PWB_SESSION_TYPE` the init container staged | RStudio only |
 | Component layout | `bin/<distro>/rsession` (multi-distro tarball) | `bin/rsession` (flat, from the deb) |
 | Size | Smaller | Substantially larger — see [Caveats](#caveats) |
 
@@ -118,10 +118,11 @@ Everything from the `workbench-session` base (R, Python, Jupyter, Quarto, TinyTe
 |-----------|------|
 | Workbench / session components | `/usr/lib/rstudio-server` |
 | `rsession` and per-type session launchers | `/usr/lib/rstudio-server/bin` |
-| Positron Server | `/usr/lib/rstudio-server/bin/positron-server` |
-| VS Code (`pwb-code-server`) | `/usr/lib/rstudio-server/bin/pwb-code-server` |
+| Node.js and the Copilot language server (used by RStudio's Copilot integration) | `/usr/lib/rstudio-server/bin/node`, `/usr/lib/rstudio-server/bin/copilot-language-server-js` |
 | Bundled Quarto (used internally by the session components) | `/usr/lib/rstudio-server/bin/quarto` |
 | Quarto on `PATH` (the base image's pinned build) | `/opt/quarto` |
+
+The image runs RStudio sessions only. The Workbench deb's Positron Server, VS Code server (`pwb-code-server`), Jupyter/VS Code/Positron session launchers, Posit Chronicle agent and `rserver-openid`/`rserver-saml` are excluded at install time by `/etc/dpkg/dpkg.cfg.d/rstudio-sagemaker-excludes`.
 
 > [!NOTE]
 > There are two Quarto installations. `quarto` on `PATH` resolves to the base image's `/opt/quarto`, which is the version Bakery pins and tests. The Workbench deb's bundled copy stays at `/usr/lib/rstudio-server/bin/quarto` for the session components' own use. This deliberately differs from `r-session-complete`, which symlinks the bundled copy onto `PATH`.
@@ -130,7 +131,7 @@ Everything from the `workbench-session` base (R, Python, Jupyter, Quarto, TinyTe
 
 ### Image size
 
-A full Workbench install adds roughly 4.5&nbsp;GB to the base. The Standard variant is around 15&nbsp;GB uncompressed and the Minimal variant around 13&nbsp;GB. Most of that is IDE payload: Positron Server, `pwb-code-server`, the bundled Quarto, and the Copilot language server.
+The Workbench install, minus the non-RStudio components listed above, still adds over 2&nbsp;GB to the base. Most of that is the bundled Quarto, the Copilot language server, Node.js and `libclang-dev` (a declared dependency of the deb).
 
 If image size matters more than avoiding an init container, use `workbench-session` with `workbench-session-init` instead.
 

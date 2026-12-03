@@ -78,35 +78,40 @@ file:
     filetype: file
     mode: "0755"
 
-  # --- Per-session-type entrypoints ---------------------------------------
-  # A full Workbench install carries every session type's launcher, so one
-  # image serves rstudio, jupyter, vscode and positron sessions. If a future
-  # change starts trimming the install, these fail first.
+  # --- RStudio is the only session type ------------------------------------
   /usr/lib/rstudio-server/bin/rsession-run:
     exists: true
     filetype: file
     mode: "0755"
-  /usr/lib/rstudio-server/bin/jupyter-session-run:
-    exists: true
-    filetype: file
-    mode: "0755"
-  /usr/lib/rstudio-server/bin/vscode-session-run:
-    exists: true
-    filetype: file
-    mode: "0755"
-  /usr/lib/rstudio-server/bin/positron-session-run:
-    exists: true
-    filetype: file
-    mode: "0755"
 
-  # --- IDE payloads --------------------------------------------------------
-  # code-server's exact path is asserted the same way r-session-complete's
-  # suite does it (the 2024.07+ pwb-code-server location).
-  /usr/lib/rstudio-server/bin/pwb-code-server/bin/code-server:
+  # --- Non-RStudio components are excluded (dpkg path-exclude) ------------
+  # install_workbench.sh keeps these out of the image. If one comes back, the
+  # exclude list in /etc/dpkg/dpkg.cfg.d/rstudio-sagemaker-excludes stopped
+  # matching the deb's layout.
+  /etc/dpkg/dpkg.cfg.d/rstudio-sagemaker-excludes:
     exists: true
+    filetype: file
+  /usr/lib/rstudio-server/bin/jupyter-session-run:
+    exists: false
+  /usr/lib/rstudio-server/bin/vscode-session-run:
+    exists: false
+  /usr/lib/rstudio-server/bin/positron-session-run:
+    exists: false
+  /usr/lib/rstudio-server/bin/positron-path:
+    exists: false
   /usr/lib/rstudio-server/bin/positron-server:
-    exists: true
-    filetype: directory
+    exists: false
+  /usr/lib/rstudio-server/bin/pwb-code-server:
+    exists: false
+  /usr/lib/rstudio-server/bin/posit-chronicle:
+    exists: false
+  /usr/lib/rstudio-server/bin/rserver-openid:
+    exists: false
+  /usr/lib/rstudio-server/bin/rserver-saml:
+    exists: false
+
+  # --- IDE payloads RStudio itself uses -----------------------------------
+  # rsession runs bin/node for the Copilot language server, so both stay.
   /usr/lib/rstudio-server/bin/node:
     exists: true
     filetype: directory
