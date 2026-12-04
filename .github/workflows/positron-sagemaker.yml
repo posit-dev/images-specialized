@@ -366,6 +366,10 @@ jobs:
 
       - name: Setup ORAS CLI
         uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63  # v2.0.3
+        with:
+          # Pinned: oras 1.4.0 reorders OCI layout index.json and breaks
+          # multi-platform SOCI publish (posit-dev/images-shared#908).
+          version: 1.3.1
 
       - name: Setup SOCI
         uses: "posit-dev/images-shared/setup-soci@v0"
