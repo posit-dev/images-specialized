@@ -142,6 +142,10 @@ file:
   /usr/local/bin/jupyter:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
     filetype: symlink
+  /usr/local/bin/uv:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
+  /usr/local/bin/uvx:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
 
   # Check that job nodes are not created for the builder
   /var/lib/rstudio-launcher/Local/jobs/buildkitsystem:
