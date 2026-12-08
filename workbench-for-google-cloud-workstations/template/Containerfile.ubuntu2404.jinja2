@@ -7,12 +7,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
 
-{%- if Image.Variant != "Minimal" -%}
-# Build Python using uv in a separate stage
-{{ python.build_stage(Dependencies.python) }}
-
-{% endif -%}
-
 FROM us-central1-docker.pkg.dev/cloud-workstations-images/predefined/base:public-image-current
 LABEL org.opencontainers.image.base.name="us-central1-docker.pkg.dev/cloud-workstations-images/predefined/base:public-image-current"
 
@@ -70,10 +64,14 @@ RUN ln -s /lib/rstudio-server/bin/quarto/bin/quarto /usr/local/bin/quarto
 COPY {{ Path.Version }}/deps/r_packages.txt /tmp/r_packages.txt
 {{ r.run_install_packages(Dependencies.R, package_list_files = ['/tmp/r_packages.txt'], _os = Image.OS) }}
 
-### Install Python from previous stage ###
-{{ python.copy_from_build_stage() }}
+### Install uv ###
+# Installs uv and uvx into /usr/local/bin. A new uv release changes the installer fetched by ADD, busting the cache.
+{{ python.run_install_uv() }}
+
+### Install Python ###
+{{ python.run_install_python(Dependencies.python) }}
 COPY {{ Path.Version }}/deps/python_requirements.txt /tmp/python_requirements.txt
-{{ python.run_install_packages(Dependencies.python, requirements_file = ['/tmp/python_requirements.txt']) }} && \
+{{ python.run_uv_install_packages(Dependencies.python, requirements_file = ['/tmp/python_requirements.txt']) }} && \
     {{ python.symlink_version(Dependencies.python.0, "/opt/python/default") | indent(4) }}
 
 ### Install Jupyter and Extensions ###
@@ -84,7 +82,7 @@ RUN {{ python.get_version_directory(Dependencies.python.0) }}/bin/python -m venv
 
 ### Install Jupyter kernels ###
 {% for python_version in Dependencies.python -%}
-RUN {{ python.install_packages(python_version, "ipykernel") }} && \
+RUN {{ python.uv_install_packages(python_version, "ipykernel") }} && \
     {{ python.get_version_directory(python_version) }}/bin/python -m ipykernel install --user --name python{{ python_version }} --display-name "Python {{ python_version }}"
 
 {% endfor -%}
