@@ -157,8 +157,8 @@ images:
           - host: "935931255537.dkr.ecr.us-east-2.amazonaws.com"
             repository: "positron-sagemaker-preview"
     versions:
-      - name: 2026.11.1-4
-        subpath: '2026.11'
+      - name: 2026.12.0-353
+        subpath: '2026.12'
         latest: true
         os:
           - name: Ubuntu 24.04
