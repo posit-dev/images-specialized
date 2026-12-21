@@ -1,19 +1,9 @@
-# Build Python using uv in a separate stage
-FROM ghcr.io/astral-sh/uv:debian-slim AS python-builder
-
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-ENV UV_PYTHON_INSTALL_DIR=/opt/python
-ENV UV_PYTHON_PREFERENCE=only-managed
-RUN uv python install 3.15.2
-RUN mv /opt/python/cpython-3.15.2-linux-*/ /opt/python/3.15.2
-
-
 FROM docker.io/library/ubuntu:24.04 AS build
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:24.04"
 
 ### ARG declarations ###
 ARG DEBIAN_FRONTEND=noninteractive
-ARG WORKBENCH_VERSION="2026.11.1+204.pro2"
+ARG WORKBENCH_VERSION="2026.12.1+304.pro1"
 ARG RSTUDIO_INSTALL_NO_LICENSE_INITIALIZATION=1
 
 ENV STARTUP_DEBUG_MODE=0
@@ -29,7 +19,7 @@ ENV DIAGNOSTIC_DIR=/var/log/rstudio
 ENV DIAGNOSTIC_ENABLE=false
 ENV DIAGNOSTIC_ONLY=false
 
-COPY --chmod=0644 workbench-for-microsoft-azure-ml/2026.11/conf/license-manager/TurboActivate.dat /opt/rstudio-license/license-manager.conf
+COPY --chmod=0644 workbench-for-microsoft-azure-ml/2026.12/conf/license-manager/TurboActivate.dat /opt/rstudio-license/license-manager.conf
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
@@ -51,6 +41,8 @@ RUN echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Tim
         tar && \
     apt-get install -yqq --no-install-recommends locales && \
     localedef -i en_US -f UTF-8 en_US.UTF-8 && \
+    sed -i '$a\' /etc/locale.gen && \
+    (grep -qxF 'en_US.UTF-8 UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen) && \
     bash -c "$(curl -1fsSL 'https://dl.posit.co/public/pro/setup.deb.sh')" && \
     bash -c "$(curl -1fsSL 'https://dl.posit.co/public/open/setup.deb.sh')" && \
     apt-get clean -yqq && \
@@ -60,7 +52,7 @@ ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 
 ## Install Apt Packages ###
-COPY workbench-for-microsoft-azure-ml/2026.11/deps/apt_packages.txt /tmp/packages.txt
+COPY workbench-for-microsoft-azure-ml/2026.12/deps/apt_packages.txt /tmp/packages.txt
 RUN apt-get update -yqq && \
     test -f /tmp/packages.txt && sed 's/#.*//' /tmp/packages.txt | xargs -r apt-get install -yqq --no-install-recommends && \
     apt-get clean -yqq && \
@@ -73,8 +65,8 @@ COPY --chmod=0755 workbench-for-microsoft-azure-ml/scripts/wait-for-it.sh /usr/l
 RUN curl -fsSL https://aka.ms/InstallAzureCLIDeb | bash \
     && az extension add -n ml -y
 
-### Install Workbench 2026.11.1+204.pro2 ###
-COPY --chmod=0755 workbench-for-microsoft-azure-ml/2026.11/scripts/install_workbench.sh /tmp/install_workbench.sh
+### Install Workbench 2026.12.1+304.pro1 ###
+COPY --chmod=0755 workbench-for-microsoft-azure-ml/2026.12/scripts/install_workbench.sh /tmp/install_workbench.sh
 
 RUN \
     /tmp/install_workbench.sh && \
@@ -95,13 +87,13 @@ RUN ln -s /lib/rstudio-server/bin/quarto/bin/quarto /usr/local/bin/quarto
 
 
 ### Copy startup scripts and configuration files ###
-COPY --chmod=0755 "workbench-for-microsoft-azure-ml/2026.11/conf/license-manager/license-manager-shim" /opt/rstudio-license/license-manager
-COPY --chmod=0775 "workbench-for-microsoft-azure-ml/2026.11/scripts/startup.sh" /usr/local/bin/startup.sh
-COPY "workbench-for-microsoft-azure-ml/2026.11/conf/supervisor/supervisord.conf" /etc/supervisor/supervisord.conf
-COPY "workbench-for-microsoft-azure-ml/2026.11/conf/supervisor/startup" /startup/base
-COPY "workbench-for-microsoft-azure-ml/2026.11/conf/supervisor/startup-launcher" /startup/launcher
-COPY "workbench-for-microsoft-azure-ml/2026.11/conf/jupyter/*" "workbench-for-microsoft-azure-ml/2026.11/conf/launcher/*" "workbench-for-microsoft-azure-ml/2026.11/conf/rstudio/*" "workbench-for-microsoft-azure-ml/2026.11/conf/positron/*" "workbench-for-microsoft-azure-ml/2026.11/conf/vscode/*" /etc/rstudio/
-COPY "workbench-for-microsoft-azure-ml/2026.11/web/landing/*" /usr/lib/rstudio-server/www/
+COPY --chmod=0755 "workbench-for-microsoft-azure-ml/2026.12/conf/license-manager/license-manager-shim" /opt/rstudio-license/license-manager
+COPY --chmod=0775 "workbench-for-microsoft-azure-ml/2026.12/scripts/startup.sh" /usr/local/bin/startup.sh
+COPY "workbench-for-microsoft-azure-ml/2026.12/conf/supervisor/supervisord.conf" /etc/supervisor/supervisord.conf
+COPY "workbench-for-microsoft-azure-ml/2026.12/conf/supervisor/startup" /startup/base
+COPY "workbench-for-microsoft-azure-ml/2026.12/conf/supervisor/startup-launcher" /startup/launcher
+COPY "workbench-for-microsoft-azure-ml/2026.12/conf/jupyter/*" "workbench-for-microsoft-azure-ml/2026.12/conf/launcher/*" "workbench-for-microsoft-azure-ml/2026.12/conf/rstudio/*" "workbench-for-microsoft-azure-ml/2026.12/conf/positron/*" "workbench-for-microsoft-azure-ml/2026.12/conf/vscode/*" /etc/rstudio/
+COPY "workbench-for-microsoft-azure-ml/2026.12/web/landing/*" /usr/lib/rstudio-server/www/
 
 EXPOSE 8787/tcp
 EXPOSE 5559/tcp

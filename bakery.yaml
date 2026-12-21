@@ -62,8 +62,8 @@ images:
         extension: min
         tagDisplayName: min
     versions:
-      - name: 2026.11.1+204.pro2
-        subpath: '2026.11'
+      - name: 2026.12.1+304.pro1
+        subpath: '2026.12'
         latest: true
         os:
           - name: Ubuntu 24.04
@@ -72,7 +72,7 @@ images:
           - dependency: R
             version: 4.6.2
           - dependency: python
-            version: 3.15.2
+            version: 3.14.11
   - name: workbench-for-microsoft-azure-ml
     description: A professional integrated development environment for data
       science teams using R and Python on Azure ML
@@ -98,8 +98,8 @@ images:
         extension: min
         tagDisplayName: min
     versions:
-      - name: 2026.11.1+204.pro2
-        subpath: '2026.11'
+      - name: 2026.12.1+304.pro1
+        subpath: '2026.12'
         latest: true
         os:
           - name: Ubuntu 24.04
@@ -108,7 +108,7 @@ images:
           - dependency: R
             version: 4.6.2
           - dependency: python
-            version: 3.15.2
+            version: 3.14.11
   - name: positron-sagemaker
     displayName: Positron on SageMaker
     description: A custom JupyterLab image that runs Posit's Positron IDE inside
