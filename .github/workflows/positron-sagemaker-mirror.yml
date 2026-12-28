@@ -35,7 +35,7 @@ jobs:
 
       - name: Setup ORAS
         if: inputs.tag == ''
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128  # v2.0.4
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965  # v2.0.5
         with:
           # Pinned: oras 1.4.0 reorders OCI layout index.json and breaks
           # multi-platform SOCI publish (posit-dev/images-shared#908).
@@ -70,7 +70,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
         with:
           role-to-assume: ${{ secrets.SAGEMAKER_MIRROR_ROLE_ARN }}
           aws-region: us-east-2
